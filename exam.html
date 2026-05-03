@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang = "en">
+    <head>
+        <meta charset = "UTF-8">
+        <title>user registration</title>
+    </head>
+    <body>
+        <h1> user registration </h1>
+        <form action ="#" method = "post">
+            <label>Name:</label>
+            <input type = "text" name = "name" required minlength="3" placeholder="entername">
+            <br>
+            <label>Email:</label>
+            <input type = "email" name ="email" required placeholder="example@gmail.com">
+            <br>
+            <label>Password:</label>
+            <input type = "password" name = "password" required minlength="6">
+            <br>
+            <label>age:</label>
+            <input type = "number" name = "age" required min="18" max ="60">
+            <br>
+            <label>Gender:</label>
+            <input type = "radio" name="gender" required>Male
+            <input type = "radio" name ="gender" >Female
+            <br>
+            <label>course:</label>
+            <select name = "course" required>
+                <option value="">select</option>
+                <option>mca</option>
+                <option>mba</option>
+                <option>bca</option>
+                
+            </select>
+            <label>Mobile number:</label>
+            <input type ="text" name ="mobile" pattern = "[0-9]{10}" required placeholder="enter 10 digit mobile number">
+            <br>
+            <label>Address</label>
+            <textarea name = "address" row ="3" required>
+            </textarea>
+            <input type="checkbox" required>I agree to the terms<br><br>
+            <input type = "submit" value = "register">
+        </form>
+    </body>
+</html>
