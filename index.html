@@ -1055,12 +1055,31 @@
         };
 
         // ========== 4. CORE DASHBOARD FUNCTIONS ==========
-        const API_URL = 'http://localhost:5000/api';
+        // Static Version: Using localStorage instead of a backend API
+
+        function getStoredCourses() {
+            const data = localStorage.getItem('courses');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveStoredCourses(courses) {
+            localStorage.setItem('courses', JSON.stringify(courses));
+        }
+
+        function getStoredQuizResults() {
+            const data = localStorage.getItem('quiz_results');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveStoredQuizResult(result) {
+            const results = getStoredQuizResults();
+            results.push({ ...result, timestamp: new Date().toISOString() });
+            localStorage.setItem('quiz_results', JSON.stringify(results));
+        }
 
         async function fetchCourses() {
             try {
-                const response = await fetch(`${API_URL}/courses`);
-                const data = await response.json();
+                const data = getStoredCourses();
                 graph.courses.clear();
                 graph.adjacencyList.clear();
                 data.forEach(c => {
@@ -1081,21 +1100,17 @@
             if (!code || !name) return alert('Enter code and name');
 
             try {
-                const response = await fetch(`${API_URL}/courses`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ code, name, prereqs: prereqsInput })
-                });
-
-                if (response.ok) {
-                    await fetchCourses();
-                    document.getElementById('courseCode').value = '';
-                    document.getElementById('courseName').value = '';
-                    document.getElementById('coursePrereqs').value = '';
-                } else {
-                    const error = await response.json();
-                    alert(error.error || 'Failed to add course');
+                const courses = getStoredCourses();
+                if (courses.some(c => c.code === code)) {
+                    return alert('Course code already exists');
                 }
+                courses.push({ code, name, prereqs: prereqsInput });
+                saveStoredCourses(courses);
+                
+                await fetchCourses();
+                document.getElementById('courseCode').value = '';
+                document.getElementById('courseName').value = '';
+                document.getElementById('coursePrereqs').value = '';
             } catch (error) {
                 console.error('Error adding course:', error);
             }
@@ -1110,7 +1125,9 @@
 
         async function removeCourse(code) {
             try {
-                await fetch(`${API_URL}/courses/${code}`, { method: 'DELETE' });
+                let courses = getStoredCourses();
+                courses = courses.filter(c => c.code !== code);
+                saveStoredCourses(courses);
                 await fetchCourses();
             } catch (error) {
                 console.error('Error removing course:', error);
@@ -1129,14 +1146,7 @@
             ];
 
             try {
-                await clearAll(false); // Clear silently before loading
-                for (const s of samples) {
-                    await fetch(`${API_URL}/courses`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(s)
-                    });
-                }
+                saveStoredCourses(samples);
                 await fetchCourses();
             } catch (error) {
                 console.error('Error loading sample curriculum:', error);
@@ -1145,7 +1155,7 @@
 
         async function clearAll(shouldRefresh = true) {
             try {
-                await fetch(`${API_URL}/courses`, { method: 'DELETE' });
+                localStorage.removeItem('courses');
                 if (shouldRefresh) await fetchCourses();
             } catch (error) {
                 console.error('Error clearing system:', error);
@@ -1415,17 +1425,13 @@
             document.getElementById('finalScore').textContent = `${quizScore}/${quizQuestions.length}`;
             document.getElementById('resultMessage').textContent = quizScore >= 1 ? "Excellent Work!" : "Keep practicing!";
 
-            // Save to backend
+            // Static Version: Save to localStorage
             try {
                 const courseCode = learningPath[currentCourseIndex];
-                await fetch(`${API_URL}/quiz-results`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        courseCode: courseCode,
-                        score: quizScore,
-                        total: quizQuestions.length
-                    })
+                saveStoredQuizResult({
+                    courseCode: courseCode,
+                    score: quizScore,
+                    total: quizQuestions.length
                 });
             } catch (error) {
                 console.error('Error saving quiz results:', error);
